@@ -26,8 +26,9 @@ const crypto = require("crypto");
 const multer = require("multer");
 const { loadCategories, loadEditJob } = require("./jobFormContext");
 const CONSTANTS = require("./jobValidationConstants");
+const { UPLOAD_DIRS } = require("../config/storage");
 
-const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads", "jobs");
+// const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads", "jobs");
 
 const FIELD_NAME = "attachments";
 const MAX_FILES = CONSTANTS.files.max;
@@ -35,13 +36,13 @@ const MAX_FILE_SIZE = CONSTANTS.files.maxSizeBytes;
 
 // Ensure the upload directory exists before the first request touches it.
 try {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  fs.mkdirSync(UPLOAD_DIRS.jobs, { recursive: true });
 } catch (error) {
   console.error("Unable to create upload directory:", error);
 }
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
+  destination: (_req, _file, cb) => cb(null, UPLOAD_DIRS.jobs),
 
   filename: (_req, file, cb) => {
     // Keep only the extension, sanitized: strip path separators/control
@@ -125,7 +126,10 @@ const makeUploadJobFiles = (options) => (req, res, next) => {
     cleanupUploadedFiles(req);
 
     renderFormWithError(req, res, error, options).catch((renderError) => {
-      console.error("Unable to re-render form after upload error:", renderError);
+      console.error(
+        "Unable to re-render form after upload error:",
+        renderError,
+      );
       res.status(500).send("Unable to upload the attached files.");
     });
   });
@@ -152,5 +156,5 @@ module.exports = {
   makeUploadJobFiles,
   editUploadJobFiles,
   cleanupUploadedFiles,
-  UPLOAD_DIR,
+  UPLOAD_DIRS,
 };

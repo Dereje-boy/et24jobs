@@ -1362,9 +1362,12 @@
 
     <script>
 
-      function shareJob() { if (navigator.share) { navigator.share({ title: "{{job.title}}
-      | ET24Jobs", text: "Check out this job opportunity on ET24Jobs.", url:
-      window.location.href }); } else { navigator.clipboard.writeText(
-      window.location.href ); alert( "Job link copied to clipboard." ); } }
+      function shareJob() { 
+        if (navigator.share) { 
+          navigator.share({ title: "{{job.title}} | ET24Jobs", text: "Check out this job opportunity on ET24Jobs.", url: window.location.href }); 
+          }
+        else { 
+          navigator.clipboard.writeText( window.location.href ); alert( "Job link copied to clipboard." ); 
+          } }
 
     </script>

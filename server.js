@@ -6,6 +6,8 @@ const session = require("express-session");
 const cors = require("cors");
 const SequelizeStore = require("connect-session-sequelize")(session.Store);
 const fs = require("fs");
+const path = require("path");
+const { UPLOAD_ROOT } = require("./config/storage");
 
 const app = express();
 app.use(cors());
@@ -97,22 +99,17 @@ const hbEngine = engine({
   },
 });
 
-// hbEngine.handlebars.registerPartial(
-//   "header",
-//   fs.readFileSync("./views/partials/header.handlebars", "utf8"),
-// );
-// hbEngine.handlebars.registerPartial(
-//   "footer",
-//   fs.readFileSync("./views/partials/footer.handlebars", "utf8"),
-// );
-
 app.engine("handlebars", hbEngine);
 
 app.set("view engine", "handlebars");
 app.set("views", "./views");
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(express.static("public"));
+
+// External uploads storage
+app.use("/uploads", express.static(UPLOAD_ROOT));
+// public assets (CSS, JS, images, etc.)
+app.use(express.static(path.join(__dirname, "public")));
 
 require("./models");
 

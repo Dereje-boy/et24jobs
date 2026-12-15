@@ -42,6 +42,8 @@ const CAPTION_LIMIT = 1024;
 // and the host serving the site does not have to be reachable from Telegram.
 const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads", "jobs");
 
+const { UPLOAD_DIRS } = require("../config/storage");
+
 const truncateCaption = (caption) =>
   caption.length > CAPTION_LIMIT
     ? `${caption.slice(0, CAPTION_LIMIT - 3)}...`
@@ -154,7 +156,7 @@ const sendText = (chatId, text) => {
 
 // Sends one photo by uploading the file bytes from local disk.
 const sendPhoto = async (chatId, caption, storedName, mimeType) => {
-  const filePath = path.join(UPLOAD_DIR, storedName);
+  const filePath = path.join(UPLOAD_DIRS.jobs, storedName);
   const fileBuffer = await fs.promises.readFile(filePath);
 
   const form = new FormData();
@@ -188,7 +190,7 @@ const buildGroupForm = async (chatId, caption, images) => {
         item.parse_mode = "HTML";
       }
 
-      const filePath = path.join(UPLOAD_DIR, image.storedName);
+      const filePath = path.join(UPLOAD_DIRS.jobs, image.storedName);
       const fileBuffer = await fs.promises.readFile(filePath);
 
       form.append(
